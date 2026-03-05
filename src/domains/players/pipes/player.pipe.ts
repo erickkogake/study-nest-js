@@ -12,5 +12,7 @@ export class PlayerParamsPipe implements PipeTransform {
       throw new BadRequestException(
         `Valor precisa ser string ${value}, metadata: ${metadata.type}`,
       );
+
+    return value;
   }
 }

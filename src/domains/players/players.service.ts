@@ -8,6 +8,7 @@ import { Player } from './interfaces/player.interface';
 import { CreatePlayerDTO } from './dtos/create-players.dto';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
+import { UpdatePlayerDTO } from './dtos/update-players.dto';
 
 @Injectable()
 export class PlayersService {
@@ -15,9 +16,9 @@ export class PlayersService {
 
   constructor(
     @InjectModel('Player') private readonly playerModel: Model<Player>,
-  ) {}
+  ) { }
 
-  async createPlayer(createPlayerDTO: CreatePlayerDTO): Promise<Player | void> {
+  async createPlayer(createPlayerDTO: CreatePlayerDTO): Promise<Player> {
     const { email } = createPlayerDTO;
 
     const findPlayer = await this.playerModel.findOne({ email }).lean();
@@ -26,12 +27,12 @@ export class PlayersService {
       throw new BadRequestException('Email já existe na base de dados');
     }
 
-    await this.create(createPlayerDTO);
+    return await this.create(createPlayerDTO);
   }
 
   async updatePlayer(
     id: string,
-    updatePlayerDTO: CreatePlayerDTO,
+    updatePlayerDTO: UpdatePlayerDTO,
   ): Promise<void> {
     await this.update(id, updatePlayerDTO);
   }
@@ -67,11 +68,12 @@ export class PlayersService {
 
   private async update(
     id: string,
-    bodyPlayer: CreatePlayerDTO,
+    bodyPlayer: UpdatePlayerDTO,
   ): Promise<Player> {
-    const updatedPlayer = await this.playerModel.findByIdAndUpdate(id, {
-      $set: { ...bodyPlayer },
-    });
+    const updatedPlayer = await this.playerModel.findByIdAndUpdate(id,
+      { $set: bodyPlayer },
+      { returnDocument: 'after' },
+    );
 
     if (!updatedPlayer) {
       throw new NotFoundException('Player não encontrado para atualizar');

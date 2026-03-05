@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { PlayersController } from './players.controller';
 import { PlayersService } from './players.service';
 import { MongooseModule } from '@nestjs/mongoose';
-import { PlayersSchema } from './players.schema';
+import { PlayersSchema } from './schemas/players.schema';
 
 @Module({
   imports: [
@@ -11,4 +11,4 @@ import { PlayersSchema } from './players.schema';
   controllers: [PlayersController],
   providers: [PlayersService],
 })
-export class PlayersModule {}
+export class PlayersModule { }
